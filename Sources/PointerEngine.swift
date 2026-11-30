@@ -237,6 +237,11 @@ struct PresentationEngine {
     /// X down / up, fed from the button state like the laser.
     mutating func setPen(held: Bool) { penOn = held }
 
+    /// Entering presentation mode: hide the cursor until R or Y starts tracking.
+    mutating func parkCursor() {
+        if state == .idle { cursorParked = true }
+    }
+
     private mutating func start(_ screen: CGRect) -> [EngineCommand] {
         mapping.screen = screen
         state = .tracking

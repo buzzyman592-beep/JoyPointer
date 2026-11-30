@@ -200,6 +200,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, JoyConDelegate
             let t = targetScreen()
             let cur = CGEvent(source: nil)?.location ?? .zero
             if !t.contains(cur) { out.moveTo(CGPoint(x: t.midX, y: t.midY)) }
+            engine.parkCursor()   // hidden until R or Y starts tracking
+            syncLaser()
         } else {
             // Leaving: back to the built-in display, unless the cursor is already there.
             if let p = ScreenChooser.returnPoint(displays(), cursorDisplay: cursorDisplay()) { out.moveTo(p) }

@@ -61,11 +61,11 @@ Only one app can use a Joy-Con at a time, so quit JoyMouse or similar apps first
 
 ## Presentation mode
 
-Press **C** to switch modes (the Joy-Con buzzes). In presentation mode the menu bar icon shows a dot next to the pointer.
+Press **C** to switch modes (the Joy-Con buzzes). In presentation mode the menu bar icon shows a dot next to the pointer, and the cursor stays hidden until you press R or Y.
 
 | Button | Desktop mode (default) | Presentation mode |
 |---|---|---|
-| C | Switch to presentation mode | Stop tracking, show the cursor, clear the ink, back to desktop mode |
+| C | Switch to presentation mode (cursor hidden until R or Y) | Stop tracking, show the cursor, clear the ink, back to desktop mode |
 | R | Left click | Start at the screen centre and track; press again to stop and **hide the cursor** |
 | Y | Space | Start like R; while tracking, recentre on the current aim (keeps tracking) |
 | X (hold) | Mission Control | Pen: draw red ink along the pointer while tracking |
@@ -142,7 +142,7 @@ Results go to **Show Log** (`~/Library/Logs/JoyPointer.log`).
 
 ## Status and limitations
 
-- Hands-on tested by the author with a right Joy-Con 2 on an Apple Silicon Mac. The test suite (102 checks on synthetic data) covers the decoder, diagnostics, the presentation state machine and the pointer maths.
+- Hands-on tested by the author with a right Joy-Con 2 on an Apple Silicon Mac. The test suite (108 checks on synthetic data) covers the decoder, diagnostics, the presentation state machine and the pointer maths.
 - Tested in **PowerPoint full-screen slideshow** (2026-12-01): the air pointer, laser dot and pen all work on top of it.
 - Tested with an external display (2026-12-01), moving the cursor there by hand; the automatic move to and from it was added afterwards and is not yet tested on hardware.
 - Not systematically tested yet: Keynote full-screen playback, sleep/wake reconnects, long sessions, Intel Macs.

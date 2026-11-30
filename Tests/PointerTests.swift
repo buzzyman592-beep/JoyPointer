@@ -181,6 +181,24 @@ func runPointerTests() {
         check(ScreenChooser.returnPoint([projector, monitor], cursorDisplay: 2) == nil, "leaving: lid closed (no built-in), stay")
     }
 
+    // Entering presentation mode hides the cursor until R or Y starts tracking
+    do {
+        var e = freshEngine()
+        e.parkCursor()
+        check(e.wantsCursorHidden && e.state == .idle, "entering: cursor hidden")
+        _ = e.press(.next, screen: screen)
+        check(e.wantsCursorHidden, "A/B don't bring it back")
+        _ = e.press(.toggle, screen: screen)
+        check(!e.wantsCursorHidden && e.state == .tracking, "R shows it and starts")
+        e.parkCursor()
+        check(!e.wantsCursorHidden, "parking ignored while tracking")
+        e.stop(); e.parkCursor()
+        _ = e.press(.aim, screen: screen)
+        check(!e.wantsCursorHidden, "Y shows it too")
+        e.stop(); e.parkCursor(); e.stop()
+        check(!e.wantsCursorHidden, "C (stop) shows it")
+    }
+
     // Laser dot (ZR held): visible only while held AND tracking; stop() (C) clears it
     do {
         var e = freshEngine()
