@@ -144,7 +144,7 @@ Results go to **Show Log** (`~/Library/Logs/JoyPointer.log`).
 
 - Hands-on tested by the author with a right Joy-Con 2 on an Apple Silicon Mac. The test suite (108 checks on synthetic data) covers the decoder, diagnostics, the presentation state machine and the pointer maths.
 - Tested in **PowerPoint full-screen slideshow** (2026-12-01): the air pointer, laser dot and pen all work on top of it.
-- Tested with an external display (2026-12-01), moving the cursor there by hand; the automatic move to and from it was added afterwards and is not yet tested on hardware.
+- Tested with an external display (2026-12-01): the cursor moves to it on entering presentation mode and back to the built-in display on exit.
 - Not systematically tested yet: Keynote full-screen playback, sleep/wake reconnects, long sessions, Intel Macs.
 - Ink is an overlay on the screen, not saved into the slides, and is not cleared automatically on slide change.
 - Presentation mode supports the right Joy-Con only.
