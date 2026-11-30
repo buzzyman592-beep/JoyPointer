@@ -163,6 +163,24 @@ func runPointerTests() {
         check(ink.update(penActive: true, point: CGPoint(x: 5, y: 5)) && ink.strokes.count == 1, "still held after clear: starts fresh")
     }
 
+    // Presentation screen choice
+    do {
+        let laptop = DisplayInfo(id: 1, bounds: CGRect(x: 0, y: 0, width: 1512, height: 982), isBuiltin: true, name: "Built-in Retina Display")
+        let projector = DisplayInfo(id: 2, bounds: CGRect(x: 1512, y: 0, width: 1920, height: 1080), isBuiltin: false, name: "EPSON PJ")
+        let monitor = DisplayInfo(id: 3, bounds: CGRect(x: -2560, y: 0, width: 2560, height: 1440), isBuiltin: false, name: "DELL U2723QE")
+        check(ScreenChooser.choose([laptop], cursorDisplay: 1, preference: .auto) == laptop, "auto, laptop only: built-in")
+        check(ScreenChooser.choose([laptop, projector], cursorDisplay: 1, preference: .auto) == projector, "auto: external even with the cursor on the laptop")
+        check(ScreenChooser.choose([laptop, projector, monitor], cursorDisplay: 1, preference: .auto) == monitor, "auto, two externals, cursor on laptop: the largest")
+        check(ScreenChooser.choose([laptop, projector, monitor], cursorDisplay: 2, preference: .auto) == projector, "auto, two externals: the one under the cursor")
+        check(ScreenChooser.choose([laptop, projector], cursorDisplay: 1, preference: .underCursor) == laptop, "under cursor")
+        check(ScreenChooser.choose([laptop, projector], cursorDisplay: 1, preference: .named("EPSON PJ")) == projector, "named")
+        check(ScreenChooser.choose([laptop], cursorDisplay: 1, preference: .named("EPSON PJ")) == laptop, "named but unplugged: falls back to auto")
+        check(ScreenChooser.choose([], cursorDisplay: nil, preference: .auto) == nil, "no displays")
+        check(ScreenChooser.returnPoint([laptop, projector], cursorDisplay: 2) == CGPoint(x: 756, y: 491), "leaving: back to the built-in centre")
+        check(ScreenChooser.returnPoint([laptop, projector], cursorDisplay: 1) == nil, "leaving: already on the built-in, stay")
+        check(ScreenChooser.returnPoint([projector, monitor], cursorDisplay: 2) == nil, "leaving: lid closed (no built-in), stay")
+    }
+
     // Laser dot (ZR held): visible only while held AND tracking; stop() (C) clears it
     do {
         var e = freshEngine()

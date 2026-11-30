@@ -82,6 +82,7 @@ struct Settings: Codable, Equatable {
     var smoothingOff: Bool? = nil     // optional so older saved settings still decode
     var idleMinutes: Int? = nil       // nil = 5 (default), 0 = never
     var batterySaver: Bool? = nil     // true = normal (slower) Bluetooth link instead of low latency
+    var presentationScreen: String? = nil  // nil = auto (external if connected), "cursor" = under the cursor, else a display name
     var connectionsOff: Bool? = nil   // true = ignore Joy-Cons entirely (leave them for Switch 2); pairing kept
     var featureMask: Int? = nil       // P0-A experiment; nil = NS2.defaultFeatures
 

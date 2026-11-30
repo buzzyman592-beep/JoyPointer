@@ -77,7 +77,7 @@ Press **C** to switch modes (the Joy-Con buzzes). In presentation mode the menu 
 
 **Typical flow**: C → aim at the centre → R → present (A/B, hold ZR to point, hold X to draw, stick press to clear) → Y if the pointer drifts → R to park the cursor out of sight → C when done.
 
-The pointer stays on the screen it started on (the one under the cursor when you pressed R or Y). To present on a projector in extended-desktop mode, move the cursor to the projector screen in desktop mode first.
+**External displays**: entering presentation mode moves the cursor to the presentation screen, which by default is the external display (projector or monitor) when one is connected, otherwise the built-in one. Leaving with C moves it back to the built-in display (unless it's already there, or the lid is closed). The pointer stays on that screen until you leave the mode.
 
 Slide keys go to the frontmost app, so click the slideshow once before presenting. Presentation mode has no click; switch back with C to click a link or a video.
 
@@ -85,6 +85,7 @@ Slide keys go to the frontmost app, so click the slideshow once before presentin
 
 | Setting | Options | Effect |
 |---|---|---|
+| Presentation Screen | Auto (default), Screen Under the Cursor, or a specific display | Auto picks an external display if one is connected (the largest, or the one under the cursor if there are several) |
 | Range | ±10°, ±15°, ±20° (default), ±30° | How far you turn from the centre to reach the screen edge; smaller = more sensitive |
 | Smoothing | Off, Light (default), Strong | Steadier pointer vs. less lag |
 | Invert Horizontal / Vertical | on / off | Flip a direction if it moves the wrong way |
@@ -141,9 +142,10 @@ Results go to **Show Log** (`~/Library/Logs/JoyPointer.log`).
 
 ## Status and limitations
 
-- Hands-on tested by the author with a right Joy-Con 2 on an Apple Silicon Mac. The test suite (91 checks on synthetic data) covers the decoder, diagnostics, the presentation state machine and the pointer maths.
+- Hands-on tested by the author with a right Joy-Con 2 on an Apple Silicon Mac. The test suite (102 checks on synthetic data) covers the decoder, diagnostics, the presentation state machine and the pointer maths.
 - Tested in **PowerPoint full-screen slideshow** (2026-12-01): the air pointer, laser dot and pen all work on top of it.
-- Not systematically tested yet: Keynote full-screen playback, projectors, sleep/wake reconnects, long sessions, Intel Macs.
+- Tested with an external display (2026-12-01), moving the cursor there by hand; the automatic move to and from it was added afterwards and is not yet tested on hardware.
+- Not systematically tested yet: Keynote full-screen playback, sleep/wake reconnects, long sessions, Intel Macs.
 - Ink is an overlay on the screen, not saved into the slides, and is not cleared automatically on slide change.
 - Presentation mode supports the right Joy-Con only.
 - The app is self-signed and not notarized.

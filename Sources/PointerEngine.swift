@@ -315,3 +315,45 @@ struct InkModel {
         drawing = false
     }
 }
+
+/// Which screen the air pointer uses when tracking starts.
+/// auto: an external display if one is connected (the projector), else the built-in one.
+/// underCursor: the screen the cursor is on. named: a specific display by name, falling
+/// back to auto when it isn't connected.
+enum ScreenPreference: Equatable {
+    case auto, underCursor, named(String)
+}
+
+struct DisplayInfo: Equatable {
+    var id: UInt32
+    var bounds: CGRect
+    var isBuiltin: Bool
+    var name: String
+}
+
+enum ScreenChooser {
+    static func choose(_ displays: [DisplayInfo], cursorDisplay: UInt32?, preference: ScreenPreference) -> DisplayInfo? {
+        guard !displays.isEmpty else { return nil }
+        let underCursor = displays.first { $0.id == cursorDisplay }
+        switch preference {
+        case .underCursor:
+            return underCursor ?? displays[0]
+        case .named(let n):
+            if let d = displays.first(where: { $0.name == n }) { return d }
+            return choose(displays, cursorDisplay: cursorDisplay, preference: .auto)
+        case .auto:
+            let external = displays.filter { !$0.isBuiltin }
+            if external.isEmpty { return underCursor ?? displays[0] }
+            // Several externals: the one under the cursor if any, else the largest.
+            if let u = underCursor, !u.isBuiltin { return u }
+            return external.max { $0.bounds.width * $0.bounds.height < $1.bounds.width * $1.bounds.height }
+        }
+    }
+
+    /// Where the cursor goes when leaving presentation mode: the centre of the built-in
+    /// display, or nil (stay put) if the cursor is already on it or there is none (lid closed).
+    static func returnPoint(_ displays: [DisplayInfo], cursorDisplay: UInt32?) -> CGPoint? {
+        guard let b = displays.first(where: { $0.isBuiltin }), b.id != cursorDisplay else { return nil }
+        return CGPoint(x: b.bounds.midX, y: b.bounds.midY)
+    }
+}

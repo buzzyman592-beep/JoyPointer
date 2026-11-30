@@ -194,6 +194,16 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, JoyConDelegate
         syncLaser()
         pending = (0, 0); carry = (0, 0); opticalLast.removeAll(); precisionHeld = 0; freezeHeld = 0
         mode = mode == .desktop ? .presentation : .desktop
+        // Entering presentation mode: put the cursor on the presentation screen right away
+        // (e.g. the projector), so nothing has to be dragged there first.
+        if mode == .presentation {
+            let t = targetScreen()
+            let cur = CGEvent(source: nil)?.location ?? .zero
+            if !t.contains(cur) { out.moveTo(CGPoint(x: t.midX, y: t.midY)) }
+        } else {
+            // Leaving: back to the built-in display, unless the cursor is already there.
+            if let p = ScreenChooser.returnPoint(displays(), cursorDisplay: cursorDisplay()) { out.moveTo(p) }
+        }
         log("mode → \(mode == .desktop ? "desktop" : "presentation")")
         jc.buzz()
         updateIcon()
@@ -263,12 +273,38 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, JoyConDelegate
         cursor.setHidden(engine.wantsCursorHidden)
     }
 
-    // The screen under the cursor when tracking starts (choosing a screen is P1).
+    // The screen the air pointer uses when tracking starts (menu: Presentation Screen).
     private func targetScreen() -> CGRect {
+        ScreenChooser.choose(displays(), cursorDisplay: cursorDisplay(), preference: screenPreference)?.bounds
+            ?? CGDisplayBounds(CGMainDisplayID())
+    }
+
+    private func cursorDisplay() -> UInt32? {
         let p = CGEvent(source: nil)?.location ?? .zero
         var id: CGDirectDisplayID = 0, count: UInt32 = 0
-        if CGGetDisplaysWithPoint(p, 1, &id, &count) == .success, count > 0 { return CGDisplayBounds(id) }
-        return CGDisplayBounds(CGMainDisplayID())
+        return CGGetDisplaysWithPoint(p, 1, &id, &count) == .success && count > 0 ? id : nil
+    }
+
+    private var screenPreference: ScreenPreference {
+        switch settings.presentationScreen {
+        case nil: return .auto
+        case "cursor"?: return .underCursor
+        case let name?: return .named(name)
+        }
+    }
+
+    // Active displays with their names. In mirroring, the mirrors share bounds, so any one is fine.
+    private func displays() -> [DisplayInfo] {
+        var count: UInt32 = 0
+        CGGetActiveDisplayList(0, nil, &count)
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        CGGetActiveDisplayList(count, &ids, &count)
+        let names = Dictionary(NSScreen.screens.compactMap { s -> (UInt32, String)? in
+            guard let n = s.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return nil }
+            return (n.uint32Value, s.localizedName)
+        }, uniquingKeysWith: { a, _ in a })
+        return ids.map { DisplayInfo(id: $0, bounds: CGDisplayBounds($0), isBuiltin: CGDisplayIsBuiltin($0) != 0,
+                                     name: names[$0] ?? "Display \($0)") }
     }
 
     private func applyAirSettings() {
@@ -478,6 +514,18 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, JoyConDelegate
         })
         pres.addItem(disabled(settings.pointingAxis == nil ? "  Not learned yet (using a guess)" : "  Learned"))
         pres.addItem(.separator())
+        pres.addItem(disabled("Presentation Screen"))
+        pres.addItem(toggle("Auto (external display if connected)", settings.presentationScreen == nil, indent: 1) { [unowned self] in
+            settings.presentationScreen = nil
+        })
+        pres.addItem(toggle("Screen Under the Cursor", settings.presentationScreen == "cursor", indent: 1) { [unowned self] in
+            settings.presentationScreen = "cursor"
+        })
+        for d in displays() {
+            pres.addItem(toggle(d.name + (d.isBuiltin ? " (built-in)" : ""), settings.presentationScreen == d.name, indent: 1) { [unowned self] in
+                settings.presentationScreen = d.name
+            })
+        }
         pres.addItem(disabled("Range"))
         for (label, v) in Settings.airRanges {
             pres.addItem(toggle(label, (settings.airHalfRange ?? 20) == v, indent: 1) { [unowned self] in settings.airHalfRange = v; applyAirSettings() })
