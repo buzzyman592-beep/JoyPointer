@@ -43,7 +43,7 @@ Tests/run.sh
 | X（按住） | Mission Control | 畫筆：追蹤中按住 X，沿著指標在螢幕上畫紅線；放開結束一筆。實作見 [Sources/InkOverlay.swift](Sources/InkOverlay.swift) |
 | Y | 空白鍵 | 待機時：和 R 一樣開始追蹤；追蹤中：以當下姿態重新校正回中央（不會停止追蹤） |
 | 按下搖桿（蘑菇頭） | 中鍵 | 清除所有畫筆痕跡 |
-| ZR | 右鍵 | 按住顯示紅點（直徑 22.5 px）、放開消失，只在追蹤中顯示。顯示時會暫時隱藏系統游標（游標永遠畫在所有視窗之上，紅點蓋不過它）；隱藏用的是未公開的 WindowServer 屬性 `SetsCursorInBackground`，執行時才查找，系統更新後若失效，紅點仍會顯示、只是游標不會隱藏。實作見 [Sources/LaserOverlay.swift](Sources/LaserOverlay.swift)（不攔截滑鼠、顯示在所有桌面空間）。能否疊在 Keynote / PowerPoint 全螢幕播放之上尚未實測 |
+| ZR | 右鍵 | 按住顯示紅點（直徑 22.5 px）、放開消失，只在追蹤中顯示。顯示時會暫時隱藏系統游標（游標永遠畫在所有視窗之上，紅點蓋不過它）；隱藏用的是未公開的 WindowServer 屬性 `SetsCursorInBackground`，執行時才查找，系統更新後若失效，紅點仍會顯示、只是游標不會隱藏。實作見 [Sources/LaserOverlay.swift](Sources/LaserOverlay.swift)（不攔截滑鼠、顯示在所有桌面空間）。已在 PowerPoint 全螢幕播放中實測可用（2026-12-01），Keynote 尚未實測 |
 | A | Enter | 下一頁（→） |
 | B | Esc | 上一頁（←） |
 | C | 切換模式 | 停止追蹤、恢復系統游標、清除畫筆痕跡，回到桌面模式 |
@@ -137,7 +137,7 @@ App 原本的光學滑鼠和按鍵功能維持 JoyMouse 的行為。
 
 - 陀螺儀比例尺的重複測試（目前只有一次）。
 - 拿在手上指向螢幕時，yaw/pitch 分別對應哪個軸、正負號為何（若方向相反，用選單的 Invert Horizontal / Vertical 修正）。
-- P0-C 實機：使用者回報手感良好（2026-11-30）。R 開關加隱藏游標、Y 校正、X 畫筆、ZR 紅點的最新版本尚待再次實測；延遲、Keynote / PowerPoint 換頁、長按是否只觸發一次也還沒正式測。
+- P0-C 實機：使用者回報手感良好（2026-11-30）。R 開關加隱藏游標、Y 校正、X 畫筆、ZR 紅點的最新版本尚待再次實測；2026-12-01 已在 PowerPoint 全螢幕播放中實測：空中指標、紅點、畫筆都能正常使用；Keynote、延遲、長按是否只觸發一次還沒正式測。
 - 60 秒靜止漂移，以及 bias 是否隨溫度或時間改變。
 - 測試時電池只剩約 5%（3463 mV），低電量是否影響數據未知。
 - 任何連線、重連、睡眠的行為變化（沿用 JoyMouse，未改動）。
